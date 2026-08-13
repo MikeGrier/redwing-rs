@@ -69,9 +69,13 @@ fn identical_content_from_different_structures_matches() {
 }
 
 #[test]
-fn different_content_differs() {
-    assert_ne!(d64(&*thicket(b"aaaa")), d64(&*thicket(b"aaab")));
-    assert_ne!(d128(&*thicket(b"aaaa")), d128(&*thicket(b"aaab")));
+fn different_content_matches_respective_references() {
+    let a = thicket(b"aaaa");
+    let b = thicket(b"aaab");
+    assert_eq!(d64(&*a).value(), DigestValue::U64(xxh3_64(b"aaaa")));
+    assert_eq!(d64(&*b).value(), DigestValue::U64(xxh3_64(b"aaab")));
+    assert_eq!(d128(&*a).value(), DigestValue::U128(xxh3_128(b"aaaa")));
+    assert_eq!(d128(&*b).value(), DigestValue::U128(xxh3_128(b"aaab")));
 }
 
 #[test]
@@ -178,11 +182,9 @@ fn single_byte_branch_matches_reference() {
 #[test]
 fn digest_changes_after_edit_and_matches_content() {
     let branch = thicket(b"before").fork();
-    let before = d64(&*branch);
+    assert_eq!(d64(&*branch).value(), DigestValue::U64(xxh3_64(b"before")));
     branch.overwrite(0, b"BEFORE").unwrap();
-    let after = d64(&*branch);
-    assert_ne!(before, after);
-    assert_eq!(after.value(), DigestValue::U64(xxh3_64(b"BEFORE")));
+    assert_eq!(d64(&*branch).value(), DigestValue::U64(xxh3_64(b"BEFORE")));
 }
 
 #[test]

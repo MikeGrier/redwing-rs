@@ -133,12 +133,27 @@ impl Digest {
     /// 128-bit digest.
     #[must_use]
     pub fn to_hex(&self) -> String {
-        let mut s = String::new();
-        for byte in self.value.to_bytes() {
-            use std::fmt::Write;
-            let _ = write!(s, "{byte:02x}");
+        match self.value {
+            DigestValue::U64(v) => format!("{v:016x}"),
+            DigestValue::U128(v) => format!("{v:032x}"),
         }
-        s
+    }
+}
+
+/// A byte sink that canonicalizers feed their output into.
+///
+/// This decouples [`Canonicalizer`] from the concrete hash function: a
+/// canonicalizer only knows how to emit canonical bytes, and any
+/// [`DigestAlgorithm`]'s hasher supplies the sink.  Adding a non-XXH3 algorithm
+/// therefore requires no change to the canonicalization plumbing.
+trait ByteSink {
+    /// Absorb `bytes` into the sink.
+    fn write(&mut self, bytes: &[u8]);
+}
+
+impl ByteSink for Xxh3 {
+    fn write(&mut self, bytes: &[u8]) {
+        self.update(bytes);
     }
 }
 
@@ -150,22 +165,22 @@ impl Digest {
 /// deterministic: identical input must always yield identical hashed output.
 trait Canonicalizer {
     /// Feed one chunk of raw branch bytes, forwarding the canonical form to
-    /// `hasher`.
-    fn push(&mut self, chunk: &[u8], hasher: &mut Xxh3);
+    /// `sink`.
+    fn push(&mut self, chunk: &[u8], sink: &mut dyn ByteSink);
 
     /// Flush any buffered state after the final chunk.
-    fn finish(&mut self, hasher: &mut Xxh3);
+    fn finish(&mut self, sink: &mut dyn ByteSink);
 }
 
 /// Pass-through canonicalizer: hashes the raw bytes unchanged.
 struct IdentityCanonicalizer;
 
 impl Canonicalizer for IdentityCanonicalizer {
-    fn push(&mut self, chunk: &[u8], hasher: &mut Xxh3) {
-        hasher.update(chunk);
+    fn push(&mut self, chunk: &[u8], sink: &mut dyn ByteSink) {
+        sink.write(chunk);
     }
 
-    fn finish(&mut self, _hasher: &mut Xxh3) {}
+    fn finish(&mut self, _sink: &mut dyn ByteSink) {}
 }
 
 fn make_canonicalizer(canonicalization: Canonicalization) -> Box<dyn Canonicalizer> {
