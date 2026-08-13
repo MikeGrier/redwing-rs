@@ -27,7 +27,6 @@
 //! let branch = make_thicket_from_bytes(b"hello".to_vec()).main();
 //! let d = digest(&*branch, DigestAlgorithm::Xxh3_64, Canonicalization::Identity).unwrap();
 //! assert_eq!(d.to_hex().len(), 16);
-//! # Ok::<_, std::io::Error>(())
 //! ```
 
 use std::io;
