@@ -150,11 +150,14 @@ fn to_hex_preserves_leading_zero_bytes() {
 
 // ── chunk-boundary edge cases ───────────────────────────────────────────────
 
-/// The internal read loop uses an 8 KiB chunk; hash inputs at, just below, and
-/// just above that boundary must all match the one-shot reference.
+/// The internal read loop uses a fixed chunk; hash inputs at, just below, and
+/// just above that boundary (and twice it) must all match the one-shot
+/// reference.  Boundary values are derived from the implementation constant so
+/// the intent survives any change to the chunk size.
 #[test]
 fn chunk_boundary_sizes_match_reference() {
-    for &len in &[1usize, 8191, 8192, 8193, 16_384, 16_385] {
+    let c = super::CHUNK_SIZE;
+    for &len in &[1, c - 1, c, c + 1, 2 * c, 2 * c + 1] {
         let data: Vec<u8> = (0..len).map(|i| (i % 256) as u8).collect();
         let branch = thicket(&data);
         assert_eq!(

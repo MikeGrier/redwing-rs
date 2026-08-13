@@ -35,6 +35,10 @@ use xxhash_rust::xxh3::Xxh3;
 
 use crate::{branch::Branch, error::BranchError};
 
+/// Size of each block read from the branch while streaming into the hasher.
+/// A single source of truth so callers and tests never duplicate the literal.
+pub(crate) const CHUNK_SIZE: usize = 8192;
+
 /// The hash function used to produce a [`Digest`].
 ///
 /// Adding new variants is a non-breaking change; the enum is marked
@@ -209,12 +213,11 @@ pub fn digest(
     let mut hasher = Xxh3::new();
     let mut canon = make_canonicalizer(canonicalization);
 
-    const CHUNK: usize = 8192;
-    let mut buf = [0u8; CHUNK];
+    let mut buf = [0u8; CHUNK_SIZE];
     let len = src.byte_len();
     let mut offset: u64 = 0;
     while offset < len {
-        let want = (len - offset).min(CHUNK as u64) as usize;
+        let want = (len - offset).min(CHUNK_SIZE as u64) as usize;
         let mut filled = 0usize;
         while filled < want {
             let n = src.read_at(offset + filled as u64, &mut buf[filled..want])?;
