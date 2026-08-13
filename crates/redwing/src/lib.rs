@@ -32,6 +32,7 @@ pub mod branch;
 pub(crate) mod branch_reader;
 mod delta;
 pub(crate) mod derived_branch;
+pub mod digest;
 pub mod error;
 pub mod materialize;
 pub mod offset_map;
@@ -39,6 +40,7 @@ pub(crate) mod piece_table;
 pub(crate) mod thicket;
 
 pub use branch::{Branch, ReadSeek};
+pub use digest::{digest, Canonicalization, Digest, DigestAlgorithm, DigestValue};
 pub use error::{branch_error, BranchError};
 pub use materialize::{bytes_equal, flatten, materialize, materialize_range};
 pub use thicket::{

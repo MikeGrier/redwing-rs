@@ -10,6 +10,7 @@ repository = "https://github.com/MikeGrier/redwing-rs"
 
 [dependencies]
 memmap2 = "0.9"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
 
 [dev-dependencies]
 regex = "1"
