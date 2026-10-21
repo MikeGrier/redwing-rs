@@ -6,6 +6,7 @@ version = "0.4.0"
 edition = "2021"
 description = "A copy-on-write, branching byte-stream library backed by a piece table and delta log."
 license = "MIT"
+readme = "README.md"
 repository = "https://github.com/MikeGrier/redwing-rs"
 
 [dependencies]
